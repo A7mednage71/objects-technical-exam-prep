@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Objects Technical Exam — Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0D1117;
+    --panel: #151B24;
+    --panel-2: #1B2330;
+    --border: #262F3D;
+    --border-strong: #37445A;
+    --text: #E7EAF0;
+    --text-dim: #8A94A6;
+    --text-faint: #5B6478;
+
+    --oop:   #7C93F5;
+    --oop-bg: #171C2C;
+    --ds:    #35D0B0;
+    --ds-bg: #10201D;
+    --algo:  #F2B84B;
+    --algo-bg: #241D0F;
+    --db:    #F17E9A;
+    --db-bg: #241419;
+
+    --good: #35D07F;
+    --good-bg: #10261C;
+    --bad: #F0555C;
+    --bad-bg: #2A1416;
+
+    --radius: 14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Cairo', 'JetBrains Mono', sans-serif;
+    min-height:100vh;
+    line-height:1.7;
+  }
+  .mono{ font-family:'JetBrains Mono', monospace; direction:ltr; unicode-bidi: isolate; }
+
+  .app{
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 28px 20px 80px;
+  }
+
+  /* ---------- Header / Titlebar ---------- */
+  .titlebar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom: 22px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .brand-dot{
+    width:10px;height:10px;border-radius:50%;
+    background: linear-gradient(135deg, var(--oop), var(--db));
+    flex:none;
+  }
+  .brand h1{
+    font-size: 17px;
+    font-weight:700;
+    margin:0;
+    letter-spacing:.2px;
+  }
+  .brand span{
+    display:block;
+    font-family:'JetBrains Mono', monospace;
+    direction:ltr;
+    font-size:11px;
+    color: var(--text-faint);
+    margin-top:2px;
+  }
+  .reset-btn{
+    background: var(--panel);
+    border:0.5px solid var(--border);
+    color: var(--text-dim);
+    font-family:'Cairo', sans-serif;
+    font-size:13px;
+    padding:8px 14px;
+    border-radius:10px;
+    cursor:pointer;
+    transition: all .15s;
+  }
+  .reset-btn:hover{ border-color: var(--border-strong); color: var(--text); }
+
+  /* ---------- Tabs (file-tree style) ---------- */
+  .tabs{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap:8px;
+    margin-bottom: 20px;
+  }
+  .tab{
+    background: var(--panel);
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 10px;
+    cursor:pointer;
+    text-align:center;
+    transition: all .15s;
+    position:relative;
+  }
+  .tab:hover{ border-color: var(--border-strong); }
+  .tab .fname{
+    font-family:'JetBrains Mono', monospace;
+    direction:ltr;
+    font-size:12.5px;
+    font-weight:600;
+    color: var(--text-dim);
+  }
+  .tab .flabel{
+    font-size:12px;
+    color: var(--text-faint);
+    margin-top:3px;
+  }
+  .tab .score-chip{
+    font-family:'JetBrains Mono', monospace;
+    direction:ltr;
+    font-size:10.5px;
+    margin-top:6px;
+    color: var(--text-faint);
+  }
+  .tab.active{ background: var(--tab-bg, var(--panel-2)); border-color: var(--tab-accent, var(--border-strong)); }
+  .tab.active .fname{ color: var(--tab-accent, var(--text)); }
+  .tab.active .flabel{ color: var(--text-dim); }
+  .tab[data-s="oop"]{ --tab-accent: var(--oop); --tab-bg: var(--oop-bg); }
+  .tab[data-s="ds"]{ --tab-accent: var(--ds); --tab-bg: var(--ds-bg); }
+  .tab[data-s="algo"]{ --tab-accent: var(--algo); --tab-bg: var(--algo-bg); }
+  .tab[data-s="db"]{ --tab-accent: var(--db); --tab-bg: var(--db-bg); }
+
+  /* ---------- Progress ---------- */
+  .progress-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom: 10px;
+    font-family:'JetBrains Mono', monospace;
+    direction:ltr;
+    font-size:12.5px;
+    color: var(--text-faint);
+  }
+  .progress-track{
+    height:6px;
+    background: var(--panel);
+    border:0.5px solid var(--border);
+    border-radius: 6px;
+    overflow:hidden;
+    margin-bottom: 22px;
+  }
+  .progress-fill{
+    height:100%;
+    background: var(--accent, var(--oop));
+    width:0%;
+    transition: width .3s ease;
+  }
+
+  /* ---------- Question card ---------- */
+  .card{
+    background: var(--panel);
+    border:0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 22px;
+  }
+  .qmeta{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom: 14px;
+  }
+  .qmeta .badge{
+    font-family:'JetBrains Mono', monospace;
+    direction:ltr;
+    font-size:11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: var(--accent-bg, var(--oop-bg));
+    color: var(--accent, var(--oop));
+    border: 0.5px solid var(--accent, var(--oop));
+    font-weight:600;
+  }
+  .qtext{
+    font-size: 17px;
+    font-weight:600;
+    margin: 0 0 18px;
+    line-height:1.8;
+  }
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .opt{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    background: var(--panel-2);
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    cursor:pointer;
+    text-align:left;
+    font-size:14.5px;
+    font-family:'Cairo', sans-serif;
+    color: var(--text);
+    transition: all .12s;
+  }
+  .opt:hover:not(.locked){ border-color: var(--border-strong); background:#212B3A; }
+  .opt .letter{
+    font-family:'JetBrains Mono', monospace;
+    direction:ltr;
+    font-size:12px;
+    color: var(--text-faint);
+    flex:none;
+    margin-top:1px;
+  }
+  .opt.correct{ background: var(--good-bg); border-color: var(--good); }
+  .opt.correct .letter{ color: var(--good); }
+  .opt.wrong{ background: var(--bad-bg); border-color: var(--bad); }
+  .opt.wrong .letter{ color: var(--bad); }
+  .opt.dim{ opacity:.5; }
+
+  .explain{
+    margin-top:16px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: var(--panel-2);
+    border-left: 3px solid var(--accent, var(--oop));
+    font-size: 13.5px;
+    color: var(--text-dim);
+    display:none;
+  }
+  .explain.show{ display:block; }
+  .explain .tag{
+    font-family:'JetBrains Mono', monospace;
+    direction:ltr;
+    font-size:11px;
+    color: var(--accent, var(--oop));
+    display:block;
+    margin-bottom:6px;
+    font-weight:700;
+  }
+  .explain #explainText{
+    display:block;
+    direction:rtl;
+    text-align:right;
+    unicode-bidi:isolate;
+    font-family:'Cairo', sans-serif;
+  }
+
+  .footer-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top: 20px;
+  }
+  .live-score{
+    font-family:'JetBrains Mono', monospace;
+    direction:ltr;
+    font-size:13px;
+    color: var(--text-faint);
+  }
+  .live-score b{ color: var(--good); }
+  .next-btn{
+    background: var(--accent, var(--oop));
+    color: #0D1117;
+    border:none;
+    font-family:'Cairo', sans-serif;
+    font-weight:700;
+    font-size:14px;
+    padding: 11px 26px;
+    border-radius: 10px;
+    cursor:pointer;
+    opacity:0;
+    pointer-events:none;
+    transition: opacity .2s, transform .1s;
+  }
+  .next-btn.show{ opacity:1; pointer-events:auto; }
+  .next-btn:active{ transform: scale(0.97); }
+
+  /* ---------- Summary screen ---------- */
+  .summary{
+    background: var(--panel);
+    border:0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px 26px;
+    text-align:center;
+  }
+  .summary .big{
+    font-family:'JetBrains Mono', monospace;
+    direction:ltr;
+    font-size:46px;
+    font-weight:700;
+    color: var(--accent, var(--oop));
+    margin: 6px 0;
+  }
+  .summary .sub{
+    color: var(--text-dim);
+    font-size:14px;
+    margin-bottom: 24px;
+  }
+  .summary .grade-msg{
+    font-size:15px;
+    font-weight:600;
+    margin-bottom:24px;
+  }
+  .retry-btn{
+    background: var(--accent, var(--oop));
+    color:#0D1117;
+    border:none;
+    font-family:'Cairo', sans-serif;
+    font-weight:700;
+    font-size:14px;
+    padding: 12px 28px;
+    border-radius: 10px;
+    cursor:pointer;
+  }
+  .miss-list{
+    margin-top: 26px;
+    text-align:left;
+    border-top: 0.5px solid var(--border);
+    padding-top: 18px;
+  }
+  .miss-list h3{
+    font-size:13px;
+    color: var(--text-faint);
+    font-family:'JetBrains Mono', monospace;
+    direction:ltr;
+    margin: 0 0 12px;
+  }
+  .miss-item{
+    background: var(--panel-2);
+    border:0.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    font-size:13.5px;
+  }
+  .miss-item .q{ color: var(--text); margin-bottom:4px; font-weight:600;}
+  .miss-item .a{ color: var(--good); font-size:12.5px; }
+
+  @media (max-width: 560px){
+    .tabs{ grid-template-columns: repeat(2, 1fr); }
+    .qtext{ font-size:15.5px; }
+    .summary .big{ font-size:36px; }
+  }
+
+  .sr-only{
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+    overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <h2 class="sr-only">An interactive multiple-choice quiz to prepare for the Objects technical exam, covering OOP, data structures, algorithms, and databases, with an explanation for every answer.</h2>
+
+  <div class="titlebar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <h1>Objects Technical Exam Prep</h1>
+        <span>200 MCQ · 4 subjects · with explanations</span>
+      </div>
+    </div>
+    <button class="reset-btn mono" id="resetAllBtn">Reset all</button>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="progress-row">
+    <span id="progLabel">Q 01/50</span>
+    <span id="progPercent">0%</span>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+
+  <div id="quizArea"></div>
+</div>
+
+<script>
+const DATA = {"oop": [{"q": "What is meant by Encapsulation?", "o": ["Hiding complexity and exposing only the functionality", "Bundling data and methods into a single unit and preventing direct access to them", "Creating multiple instances of the same class", "Breaking the code into smaller pieces of code"], "c": 1, "e": "Encapsulation = تجميع البيانات والدوال في Class واحد وحمايتها عن طريق access modifiers زي private."}, {"q": "What is meant by Abstraction?", "o": ["Hiding implementation details and exposing only the essential functionality", "Storing data in private variables", "Repeating the same code in multiple places", "Converting an object to a string"], "c": 0, "e": "Abstraction بتركز على الـ 'what' مش الـ 'how'، بتتحقق عن طريق Abstract Classes أو Interfaces."}, {"q": "What is the main difference between Overloading and Overriding?", "o": ["There is no difference", "Overloading happens at compile time, Overriding at runtime", "Overriding happens at compile time, Overloading at runtime", "Both happen only at runtime"], "c": 1, "e": "Overloading = Static/Compile-time binding. Overriding = Dynamic/Runtime binding."}, {"q": "To perform Method Overriding, you must have:", "o": ["An interface only", "Inheritance between a class and a subclass", "The same class", "Static methods only"], "c": 1, "e": "Overriding محتاج علاقة Inheritance بين الـ parent والـ child class."}, {"q": "In Method Overloading, what must differ?", "o": ["The method name", "The number or type of parameters", "The return type only", "The access modifier only"], "c": 1, "e": "Overloading = نفس الاسم لكن parameters مختلفة (عدد أو نوع)."}, {"q": "Can you create an object directly from an Abstract Class?", "o": ["Yes, always", "No, never", "Only if it has no abstract methods", "Only in C++"], "c": 1, "e": "Abstract Class مينفعش تعمل منها instance مباشر، لازم تتورث الأول."}, {"q": "What distinguishes an Interface from an Abstract Class in traditional languages (before Java 8)?", "o": ["The interface has a constructor", "All methods in the interface are fully abstract", "An interface can't be implemented by more than one class", "The interface has regular fields"], "c": 1, "e": "قبل Java 8، كل methods الـ Interface كانت abstract إجباريًا بدون implementation."}, {"q": "Can a class implement multiple interfaces?", "o": ["Only one", "Only two", "More than one", "Not at all"], "c": 2, "e": "على عكس extends (single inheritance للـ class)، الـ class ممكن يعمل implement لأكتر من interface."}, {"q": "What is the name of the problem that occurs with Multiple Inheritance when two classes share the same method?", "o": ["Overload Conflict", "Diamond Problem", "Binding Error", "Inheritance Loop"], "c": 1, "e": "الـ Diamond Problem بتحصل لما class بيرث من كلاسين ليهم method مشترك، فبيحصل غموض في أي نسخة تتنفذ."}, {"q": "What solves the Diamond Problem in most languages?", "o": ["Using interfaces instead of multiple class inheritance", "Using static methods", "Using more constructors", "Using arrays"], "c": 0, "e": "الـ Interfaces بتسمح بتعدد المصادر من غير غموض في تنفيذ الـ method لأنها مفهاش implementation فعلي (تقليديًا)."}, {"q": "Is a Constructor inherited by the subclass?", "o": ["Yes, directly like any method", "No, but it can be called via super()", "Yes, but only in Java", "No, never under any circumstances"], "c": 1, "e": "الـ Constructors مش بتتورث، لكن ممكن تنادي constructor الأب باستخدام super()."}, {"q": "What type of Binding occurs with Method Overriding?", "o": ["Static Binding", "Dynamic (Late) Binding", "No Binding", "Compile Binding"], "c": 1, "e": "Overriding بيتحدد وقت الـ Runtime، فده اسمه Dynamic/Late Binding."}, {"q": "What is the difference between 'this' and 'super' in OOP?", "o": ["'this' refers to the current object, 'super' refers to the parent class", "'this' refers to the parent, 'super' to the current object", "Both are the same thing", "'this' is only used in constructors"], "c": 0, "e": "this = current object reference، super = reference لأعضاء الـ parent class."}, {"q": "What is meant by Composition (the 'owns-a' relationship)?", "o": ["The child can exist without the parent", "The child fully depends on the parent — if the parent is removed, the child is removed too", "A general relationship without any dependency", "Exactly the same as Inheritance"], "c": 1, "e": "Composition = علاقة قوية (strong 'has-a'/'owns-a')، مثال: House and Rooms."}, {"q": "What is meant by Aggregation (a weak 'has-a' relationship)?", "o": ["The objects are fully dependent on each other", "The object can exist on its own even if the container is removed", "A strong inheritance relationship", "A type of Polymorphism"], "c": 1, "e": "Aggregation = weak 'has-a'، مثال: Department has Teachers، الـ Teacher لسه موجود لو اتشالت الـ Department."}, {"q": "In a static method, can you use instance (non-static) variables directly?", "o": ["Yes, without any problems", "No, an object reference is required", "Yes, but only in C++", "Only if the variable is final"], "c": 1, "e": "static method بتخص الـ Class مش object معين، فمينفعش توصل لـ instance members من غيرها object reference."}, {"q": "When is it most appropriate to use an Abstract Class instead of an Interface?", "o": ["When you want shared implemented code plus a strong IS-A relationship", "When you want the class to inherit from multiple sources", "When you don't want any implementation at all", "When there is no relationship between the classes at all"], "c": 0, "e": "Abstract Class أنسب لما فيه سلوك مشترك جاهز عايز تشاركه، مع علاقة وراثة واضحة."}, {"q": "What does the 'protected' access modifier mean?", "o": ["Accessible only within the same class", "Accessible within the package and by subclasses even in a different package", "Accessible from anywhere", "Not accessible at all"], "c": 1, "e": "protected بتسمح بالوصول من نفس الـ package ومن أي subclass حتى لو في package مختلف."}, {"q": "Can a subclass directly access private members of the parent class?", "o": ["Yes, always", "No, they are not directly accessible from the subclass", "Only if super is used", "Only in the same file"], "c": 1, "e": "private members بتكون accessible جوه نفس الـ class بس، مش من الـ subclass مباشرة."}, {"q": "What is the difference between Association and Composition?", "o": ["There is no difference at all", "Association is a general relationship without strong dependency, Composition is full dependency", "Composition is weaker than Association", "Association only occurs within the same class"], "c": 1, "e": "Association = علاقة عامة (uses-a)، Composition = اعتماد قوي (owns-a) حيث الـ child بيموت مع الـ parent."}, {"q": "What happens if you override a method and change its return type to an incompatible type?", "o": ["No problem at all", "A compile error occurs (it must be the same type or a covariant type)", "It gets converted automatically", "It works, but will fail at runtime"], "c": 1, "e": "في Overriding لازم الـ return type يكون نفس النوع أو covariant type، غير كده compile error."}, {"q": "What is Polymorphism?", "o": ["The ability of the same operation to behave differently depending on the object", "Repeating the same code", "Hiding the implementation", "Bundling data into a single class"], "c": 0, "e": "Polymorphism = 'أشكال متعددة'، نفس الاستدعاء بيدي سلوك مختلف حسب نوع الـ object."}, {"q": "Which type of Polymorphism is determined at compile time?", "o": ["Overriding", "Overloading", "Inheritance", "Abstraction"], "c": 1, "e": "Overloading = Compile-time (Static) Polymorphism."}, {"q": "What is the main benefit of Inheritance?", "o": ["Code Reusability", "Slowing down the code", "Only increasing Coupling", "Preventing the use of interfaces"], "c": 0, "e": "الـ Inheritance بتسمح للـ subclass ياخد خصائص وسلوكيات من الـ parent، فبتقلل تكرار الكود."}, {"q": "What does 'final class' mean in Java?", "o": ["This class cannot be extended (inherited from)", "This class cannot be instantiated", "The class is empty of methods", "The class updates itself automatically"], "c": 0, "e": "final class = مينفعش يترث منها أي subclass."}, {"q": "What does 'final method' mean?", "o": ["It cannot be overloaded", "It cannot be overridden in the subclass", "It must be static", "It must be private"], "c": 1, "e": "final method = مينفعش الـ subclass يعمله override."}, {"q": "In the SOLID principles, the letter S stands for:", "o": ["Static Responsibility", "Single Responsibility", "Simple Structure", "Shared Responsibility"], "c": 1, "e": "S = Single Responsibility Principle: كل class مسؤول عن حاجة واحدة بس."}, {"q": "The Open/Closed principle in SOLID states:", "o": ["Code should be open for modification and closed for extension", "Code should be open for extension and closed for modification", "All classes must be public", "There is no need for interfaces"], "c": 1, "e": "Open for Extension, Closed for Modification — تقدر تضيف سلوك جديد من غير ما تعدل الكود الأصلي."}, {"q": "What does the Liskov Substitution principle state?", "o": ["Every subclass must be able to substitute for its parent without breaking the behavior", "Every class must be abstract", "Inheritance is forbidden", "Every method must be static"], "c": 0, "e": "Liskov Substitution: object من subclass لازم يقدر يستخدم مكان object من الـ parent من غير مشاكل."}, {"q": "What does High Cohesion mean?", "o": ["Classes are heavily dependent on each other", "The responsibilities within a class are strongly related and focused", "The code is scattered across several classes", "Using a lot of global variables"], "c": 1, "e": "High Cohesion = الـ class بيركز على مسؤولية واحدة مترابطة، وده هدف مرغوب في التصميم الجيد."}, {"q": "Which is desirable between classes: High Coupling or Low Coupling?", "o": ["High Coupling", "Low Coupling", "There is no difference", "It only depends on the language type"], "c": 1, "e": "Low Coupling = تقليل الاعتمادية بين الكلاسات، بيسهّل الصيانة والتعديل."}, {"q": "Garbage Collection happens automatically in:", "o": ["C++ only", "Usually Java and C#", "All languages without exception", "Assembly languages"], "c": 1, "e": "Java و C# عندهم Garbage Collector تلقائي، بينما C++ محتاج تدير الـ memory يدويًا (delete)."}, {"q": "What is the name of the copy made from an object that copies only the references (not the inner objects)?", "o": ["Deep Copy", "Shallow Copy", "Hard Copy", "Static Copy"], "c": 1, "e": "Shallow Copy بتنسخ الـ references بس، فلو الـ object جواه object تاني الاتنين هيبقوا بيشاوروا على نفس المكان."}, {"q": "What exactly does a Deep Copy do?", "o": ["It copies only the reference", "It copies all the inner objects completely independently", "It deletes the original object", "It converts the object to a string"], "c": 1, "e": "Deep Copy بتعمل نسخة كاملة ومستقلة، أي تعديل في النسخة مش بيأثر على الأصل."}, {"q": "What is the difference between Checked and Unchecked Exceptions?", "o": ["There is no difference", "Checked exceptions must be handled at compile time (like IOException), Unchecked ones occur at runtime (like NullPointerException)", "Only Unchecked exceptions must be handled", "Both occur only at compile time"], "c": 1, "e": "Checked exceptions لازم الـ compiler يتأكد إنها متعالجة (try/catch أو throws)، أما Unchecked بتحصل وقت التشغيل."}, {"q": "What do Generics/Templates allow?", "o": ["Writing code that works with any data type without duplication", "Automatically deleting classes", "Speeding up code in general", "Preventing the use of Inheritance"], "c": 0, "e": "الـ Generics بتخليك تكتب class أو method واحد يشتغل مع أنواع بيانات مختلفة بأمان في الـ types."}, {"q": "What does the 'IS-A' relationship mean?", "o": ["It describes Composition", "It describes Inheritance (like Dog IS-A Animal)", "It describes static members", "It describes private fields"], "c": 1, "e": "IS-A بتوصف علاقة الوراثة، الـ subclass 'هو نوع من' الـ parent."}, {"q": "What does the 'HAS-A' relationship mean?", "o": ["It describes inheritance", "It describes Composition/Aggregation", "It describes Polymorphism", "It describes Overloading"], "c": 1, "e": "HAS-A بتوصف إن الـ class 'عنده' object من class تاني (Composition/Aggregation)."}, {"q": "What is the purpose of the Copy Constructor?", "o": ["Deleting an object", "Creating a new object by copying the data of an existing object", "Converting an object to a string", "Speeding up loops"], "c": 1, "e": "Copy Constructor (خصوصًا في C++) بينشئ object جديد باستخدام بيانات object موجود بالفعل."}, {"q": "What is meant by 'Default Constructor'?", "o": ["A constructor without any parameters", "A constructor that takes more than one parameter", "A constructor that returns a value", "A constructor that gets deleted automatically"], "c": 0, "e": "Default Constructor = constructor بدون parameters، ولو مكتبتش constructor خالص اللغة بتضيفه تلقائيًا."}, {"q": "What characterizes Multilevel Inheritance?", "o": ["One class inherits from several classes at the same level", "A chain of inheritance: A → B → C", "There is no inheritance at all", "All classes are independent"], "c": 1, "e": "Multilevel Inheritance = سلسلة، مثلاً Class C بترث من B، وB بترث من A."}, {"q": "What does Hierarchical Inheritance mean?", "o": ["Multiple subclasses inherit from the same parent class", "One subclass inherits from only one parent", "There is no parent at all", "Inheritance happens in two directions"], "c": 0, "e": "Hierarchical Inheritance = أكتر من class بيرثوا من نفس الـ parent."}, {"q": "What is the benefit of using an Interface instead of writing the code directly in every class?", "o": ["Enforcing a unified contract on every class that implements it", "Automatically speeding up the code", "Eliminating the need for classes entirely", "Preventing the use of Polymorphism"], "c": 0, "e": "الـ Interface بتضمن إن أي class عمل implement ليها لازم يوفر نفس الـ methods (نفس العقد)."}, {"q": "Before Java 8, could an Interface have a method with an implemented body?", "o": ["Yes, always", "No, all methods are abstract", "Only one method", "Only if it's private"], "c": 1, "e": "قبل Java 8، كل methods الـ interface كانت abstract بدون body، من Java 8 بقى فيه default/static methods."}, {"q": "What happens if a subclass doesn't override an inherited abstract method?", "o": ["No problem, it will work normally", "The subclass must also be declared abstract, or a compile error occurs", "The method gets deleted automatically", "It returns null automatically"], "c": 1, "e": "لو مافيش implementation لكل abstract methods، الـ class نفسه لازم يتعلن abstract."}, {"q": "What is meant by Dynamic Binding?", "o": ["Determining which method will execute at compile time", "Determining which method will execute at runtime based on the actual object type", "There is no binding at all", "Binding happens only manually"], "c": 1, "e": "Dynamic Binding = بيتحدد وقت الـ Runtime حسب النوع الفعلي للـ object (أساس الـ Overriding)."}, {"q": "What is the State of an Object?", "o": ["Its methods", "The values of its attributes/fields at a given moment", "The name of its class", "Its access modifier"], "c": 1, "e": "State = مجموعة قيم الـ attributes اللي بتوصف حالة الـ object الحالية."}, {"q": "In SOLID, what does the Interface Segregation principle state?", "o": ["It's better to have one large interface covering everything", "It's better to have several small, specialized interfaces instead of one huge one", "Interfaces are forbidden", "Every class must implement every interface"], "c": 1, "e": "Interface Segregation: متجبرش الـ classes تعتمد على methods مش محتاجاها، قسّم الـ Interface لأجزاء أصغر."}, {"q": "What does the Dependency Inversion Principle mean?", "o": ["Always depend directly on concrete classes", "Depend on abstractions, not on concrete classes", "Forbid the use of interfaces", "Make everything static"], "c": 1, "e": "Dependency Inversion: الكود عالي المستوى لازم يعتمد على abstractions (interfaces) مش implementations مباشرة."}, {"q": "If you have a Class Person and a Class Student that inherits from it, and you override the introduce() method, then when you call introduce() on a Student object stored in a variable of type Person, whose version executes?", "o": ["Person's version, always", "Student's (actual) version, due to Dynamic Binding", "A compile error occurs", "It returns null"], "c": 1, "e": "بفضل Runtime Polymorphism (Dynamic Binding)، النسخة اللي بتتنفذ هي نسخة الـ object الفعلي (Student) مش نوع المتغير المُعلن."}], "ds": [{"q": "What is the Time Complexity for accessing an element in an Array by index?", "o": ["O(n)", "O(1)", "O(log n)", "O(n²)"], "c": 1, "e": "الـ Array بتدعم Random Access مباشر، فالوصول للعنصر بالـ index دايمًا O(1)."}, {"q": "What is the main drawback of an Array compared to a Linked List?", "o": ["Its size is fixed (static) in traditional languages", "Accessing an element is slow", "It doesn't support indexing", "It can't store numbers"], "c": 0, "e": "الـ Array عادة حجمه ثابت وقت التعريف، بعكس الـ Linked List اللي حجمه Dynamic."}, {"q": "Inserting an element in the middle of an Array full of elements, the Time Complexity will be:", "o": ["O(1)", "O(log n)", "O(n) because elements must be shifted", "O(n²)"], "c": 2, "e": "لازم تزحلق كل العناصر اللي بعد نقطة الإدخال، فده بياخد O(n)."}, {"q": "In a Singly Linked List, each node points to:", "o": ["Only the node before it", "Only the node after it", "Both the one before and after it", "There are no pointers at all"], "c": 1, "e": "Singly Linked List: كل node عندها pointer واحد للـ node اللي جاية بعدها بس."}, {"q": "In a Doubly Linked List, each node points to:", "o": ["Both the previous and next node", "Only the next node", "Only the previous node", "No direction at all"], "c": 0, "e": "Doubly Linked List بتدي كل node pointer للسابق وpointer للاحق، عشان تسهّل الـ traversal في الاتجاهين."}, {"q": "Inserting an element at the head of a Linked List, the Time Complexity will be:", "o": ["O(n)", "O(1)", "O(log n)", "O(n log n)"], "c": 1, "e": "الإضافة في البداية بس محتاجة تغيير الـ head pointer، فده O(1)."}, {"q": "Which Data Structure works on the LIFO principle?", "o": ["Queue", "Stack", "Linked List", "Array"], "c": 1, "e": "Stack = Last In First Out: آخر عنصر دخل هو أول عنصر يخرج."}, {"q": "Which Data Structure works on the FIFO principle?", "o": ["Stack", "Queue", "Tree", "Heap"], "c": 1, "e": "Queue = First In First Out: أول عنصر دخل هو أول عنصر يخرج."}, {"q": "Which operation adds an element to the top of a Stack?", "o": ["pop", "peek", "push", "enqueue"], "c": 2, "e": "push بتضيف عنصر لأعلى الـ Stack. pop بتشيل العنصر العلوي."}, {"q": "Which Data Structure is used to implement Recursion (function calls)?", "o": ["Queue", "Heap", "Stack (Call Stack)", "Hash Table"], "c": 2, "e": "كل نداء recursive بياخد frame على الـ Call Stack، فلو الـ recursion عميقة جدًا ممكن يحصل Stack Overflow."}, {"q": "Which Data Structure is typically used to implement BFS (Breadth-First Search)?", "o": ["Stack", "Queue", "Heap", "Sorted Array"], "c": 1, "e": "BFS بتستخدم Queue عشان تستكشف العقد طبقة طبقة (level by level)."}, {"q": "Which Data Structure is typically used to implement DFS (Depth-First Search)?", "o": ["Queue", "Stack (or Recursion)", "Heap", "Hash Table"], "c": 1, "e": "DFS بتنزل لأعمق نقطة الأول قبل الرجوع، وده بيتحقق طبيعيًا عن طريق Stack أو Recursion."}, {"q": "What is a common use case for a Stack?", "o": ["Undo operations and Balanced Parentheses Checking", "CPU Scheduling", "Shortest Path", "Sorting only"], "c": 0, "e": "Stack بتستخدم في Undo/Redo، فحص توازن الأقواس، وتقييم التعبيرات الرياضية (Expression Evaluation)."}, {"q": "What is a common use case for a Queue?", "o": ["Function Call Stack", "CPU Scheduling and Printer queues", "Balanced Parentheses", "Backtracking"], "c": 1, "e": "Queue مناسبة لأي نظام لازم يعالج الطلبات بترتيب وصولها، زي جدولة المعالج والطابعات."}, {"q": "What is a Priority Queue?", "o": ["A regular Queue with strict FIFO order", "A Queue where every element has a priority, not necessarily FIFO", "A Stack with reversed order", "A type of fixed Array"], "c": 1, "e": "في Priority Queue، العنصر ذو الأولوية الأعلى بيتاخد الأول بغض النظر عن ترتيب دخوله."}, {"q": "What is the Root in a Tree?", "o": ["The node with no children", "The topmost node in the tree, which has no parent", "Any random node", "The last node"], "c": 1, "e": "الـ Root هي النقطة العليا في الشجرة اللي كل باقي الـ nodes بتتفرع منها."}, {"q": "What is a Leaf Node?", "o": ["A node with no children", "A node with no parent", "A node with more than two children", "The root itself"], "c": 0, "e": "Leaf Node = node في آخر الشجرة، مالهاش أي children."}, {"q": "In a Binary Tree, each node can have a maximum of:", "o": ["One child", "Two children", "3 children", "An unlimited number"], "c": 1, "e": "Binary Tree = كل node عندها حد أقصى طفلين (left & right child)."}, {"q": "In a Binary Search Tree (BST), values smaller than a node are placed:", "o": ["On the right", "On the left", "Anywhere", "Above the root only"], "c": 1, "e": "في الـ BST، الشمال دايمًا أصغر من الأب، واليمين دايمًا أكبر منه."}, {"q": "What is the Time Complexity for Search in a balanced BST?", "o": ["O(n)", "O(log n)", "O(n²)", "O(1)"], "c": 1, "e": "في BST متوازنة، كل خطوة بتستبعد نص العناصر، فده بيدي O(log n)."}, {"q": "What is the Worst Case Time Complexity for Search in an unbalanced (skewed) BST?", "o": ["O(1)", "O(log n)", "O(n)", "O(n log n)"], "c": 2, "e": "لو الشجرة skewed (كأنها linked list)، البحث بياخد O(n) في أسوأ حالة."}, {"q": "What characterizes the AVL Tree and Red-Black Tree?", "o": ["They are always unbalanced trees", "They are self-balancing trees that maintain O(log n)", "They are types of Hash Table", "They have no nodes at all"], "c": 1, "e": "AVL و Red-Black Trees بتوازن نفسها تلقائيًا بعد كل insert/delete عشان تضمن O(log n) دايمًا."}, {"q": "In a Min-Heap, the relationship of a parent to its children is:", "o": ["The parent is always greater than its children", "The parent is always smaller than its children", "There is no defined relationship", "The parent equals its children"], "c": 1, "e": "Min-Heap: كل أب أصغر من أو يساوي أولاده، فالـ root بيكون أصغر قيمة في الشجرة."}, {"q": "In a Max-Heap, where is the largest value located?", "o": ["In any leaf node", "At the root", "In the middle of the tree", "Its location is unknown"], "c": 1, "e": "Max-Heap: الأب دايمًا أكبر من أولاده، فأكبر قيمة في الـ root."}, {"q": "What is a Heap typically used to implement?", "o": ["Stack", "Priority Queue and Heap Sort", "Linked List", "Hash Table"], "c": 1, "e": "Heap هي الأساس اللي بيتبنى عليه Priority Queue، وكمان بتستخدم في Heap Sort."}, {"q": "Which Tree Traversal gives values in ascending order in a BST?", "o": ["Pre-order", "In-order", "Post-order", "Level-order"], "c": 1, "e": "In-order Traversal (Left → Root → Right) بيرجع القيم مرتبة تصاعديًا في الـ BST."}, {"q": "Which Traversal follows the order Root → Left → Right?", "o": ["In-order", "Pre-order", "Post-order", "BFS"], "c": 1, "e": "Pre-order = Root الأول، وبتستخدم غالبًا لعمل نسخة (clone) من الشجرة."}, {"q": "Which Traversal follows the order Left → Right → Root?", "o": ["Pre-order", "In-order", "Post-order", "Level-order"], "c": 2, "e": "Post-order بيزور الأب في الآخر، وبتستخدم غالبًا لحذف الشجرة بأمان (تحذف الأبناء الأول)."}, {"q": "Which Traversal uses a Queue and moves level by level?", "o": ["In-order", "Pre-order", "Post-order", "Level-order (BFS)"], "c": 3, "e": "Level-order Traversal بيمشي على الشجرة طبقة طبقة باستخدام Queue، وده نفس فكرة BFS."}, {"q": "What is the difference between a Directed and an Undirected Graph?", "o": ["A Directed graph has a defined direction for its edges, an Undirected one does not", "Both are the same thing", "Only Undirected graphs have weights", "Directed graphs have no edges"], "c": 0, "e": "في Directed Graph لكل Edge اتجاه محدد (من A لـ B مثلاً)، في Undirected العلاقة متبادلة."}, {"q": "What is the best representation for a Graph with few relationships (a Sparse Graph)?", "o": ["Adjacency Matrix", "Adjacency List", "A regular Array", "A Hash Table only"], "c": 1, "e": "Adjacency List بتوفر مساحة O(V+E)، أنسب من Adjacency Matrix (O(V²)) في الـ Sparse Graphs."}, {"q": "What is the Space Complexity of an Adjacency Matrix?", "o": ["O(V)", "O(E)", "O(V²)", "O(V+E)"], "c": 2, "e": "Adjacency Matrix عبارة عن جدول V×V، فمساحتها O(V²) بغض النظر عن عدد الـ edges الفعلي."}, {"q": "When is BFS specifically used regarding the Shortest Path?", "o": ["Finding the shortest path in a Weighted Graph", "Finding the shortest path in an Unweighted Graph", "Always finding the longest path", "It is not used for paths at all"], "c": 1, "e": "BFS بتديك أقصر مسار (بعدد الـ edges) في Unweighted Graph بسبب طريقة استكشافها طبقة طبقة."}, {"q": "What is the Average Case Time Complexity for Search in a Hash Table?", "o": ["O(n)", "O(log n)", "O(1)", "O(n²)"], "c": 2, "e": "في المتوسط، Hash Table بتديك Search/Insert/Delete في O(1) بفضل الـ Hash Function."}, {"q": "What is the Worst Case for a Hash Table?", "o": ["O(1)", "O(log n)", "O(n) if all elements collide at the same index", "It can never happen"], "c": 2, "e": "لو كل الـ keys اتحطت في نفس الـ bucket (Collision كامل)، البحث بيتحول لـ O(n) زي Linked List."}, {"q": "What is the Chaining method for resolving Collisions?", "o": ["Replacing the old element with the new one", "Each index has a Linked List for the colliding elements", "Automatically deleting the new element", "Immediately enlarging the array"], "c": 1, "e": "Chaining بتخزن كل العناصر اللي اتصادمت في نفس الـ index جوه Linked List واحدة."}, {"q": "What is the Open Addressing method (like Linear Probing) for resolving Collisions?", "o": ["Searching for the nearest empty slot within the table itself", "Creating a separate second table", "Deleting all elements", "Using an extra Stack"], "c": 0, "e": "Open Addressing بتدور جوه نفس الجدول (array) عن أقرب مكان فاضي بدل ما تعمل list خارجية."}, {"q": "What is the name of the Data Structure that allows insertion and deletion from both ends?", "o": ["Stack", "A regular Queue", "Deque (Double-Ended Queue)", "BST"], "c": 2, "e": "Deque بتسمح بعمليات push/pop من الأول ومن الآخر في نفس الوقت."}, {"q": "What is the fundamental difference between an Array and a Linked List in random access?", "o": ["An Array supports random access in O(1), a Linked List requires O(n) traversal", "Both are O(1)", "Both are O(n)", "A Linked List is faster for random access"], "c": 0, "e": "الـ Array بتخزن العناصر متجاورة فتقدر توصل لأي index مباشرة، أما Linked List لازم تمشي node بعد node."}, {"q": "What is the benefit of a Circular Linked List over a regular Singly Linked List?", "o": ["The last node points back to the first, useful in cyclic applications (round-robin)", "It takes up less space", "It eliminates the need for pointers", "It supports random access"], "c": 0, "e": "في Circular Linked List، آخر عنصر مبيشاورش على null لكن بيرجع يشاور على أول عنصر، مفيدة في جدولة دورية زي Round-Robin Scheduling."}, {"q": "What is the most suitable Data Structure for implementing 'Undo' in a text editor?", "o": ["Queue", "Stack", "Hash Table", "Graph"], "c": 1, "e": "Stack مناسبة لـ Undo لأن آخر عملية اتعملت هي أول حاجة المفروض ترجع (LIFO)."}, {"q": "Which operation views the top element of a Stack without removing it?", "o": ["pop", "push", "peek/top", "dequeue"], "c": 2, "e": "peek (أو top) بتعرض العنصر العلوي بدون إزالته من الـ Stack."}, {"q": "In an Adjacency List, what is stored for each Node?", "o": ["A full array of all the nodes", "A list of its connected neighbors", "Just a single value", "Only the root"], "c": 1, "e": "كل node في Adjacency List عندها قائمة (list) بالـ nodes المتصلة بيها مباشرة."}, {"q": "Which Data Structure is fastest for searching for a specific value in roughly constant time (Average Case)?", "o": ["Linked List", "Unsorted Array", "Hash Table", "Unbalanced BST"], "c": 2, "e": "Hash Table بتدي متوسط O(1) للبحث، أسرع من باقي الخيارات المذكورة."}, {"q": "What is the main difference between a Tree and a Graph?", "o": ["There is no difference at all", "A Tree is a special kind of Graph without cycles, with a single root", "Only a Graph has a root", "Only a Tree is directed"], "c": 1, "e": "كل Tree هو Graph لكن بدون Cycles وله بنية هرمية بـ Root واحد، بينما Graph عام ممكن يحتوي Cycles."}, {"q": "What is the name of the tree typically used as the basis for a Heap?", "o": ["Complete Binary Tree", "Skewed Tree", "Red-Black Tree only", "Binary Search Tree"], "c": 0, "e": "الـ Heap بتتمثل عادة كـ Complete Binary Tree، وده بيسهل تمثيلها بـ Array بكفاءة."}, {"q": "In a Stack, what happens if you try to pop from an empty Stack?", "o": ["It automatically returns zero", "Stack Underflow (an error)", "It automatically adds a new element", "It returns null without any issues"], "c": 1, "e": "محاولة الـ pop على Stack فاضية بتسبب حالة اسمها Stack Underflow."}, {"q": "In a Queue, what happens if you try to enqueue into a full (fixed-size) Queue?", "o": ["Queue Overflow", "Queue Underflow", "Elements get deleted automatically", "There is no problem at all"], "c": 0, "e": "محاولة إضافة عنصر لـ Queue بحجم ثابت وهي مليانة بتسبب Queue Overflow."}, {"q": "What is the main benefit of using a BST instead of a sorted Array?", "o": ["Insertion and deletion are faster (O(log n)) on average instead of O(n)", "A BST always takes up less space", "A BST supports random access like an array", "No benefit, the two are identical"], "c": 0, "e": "في Array مرتب، الإدخال/الحذف O(n) بسبب الإزاحة، بينما BST متوازنة بتوفر O(log n)."}, {"q": "What is meant by the 'Dequeue' operation?", "o": ["Adding an element to the end of the Queue", "Removing an element from the front of the Queue", "Adding an element to the top of the Stack", "Removing all elements of the Queue"], "c": 1, "e": "dequeue = إزالة العنصر من مقدمة الـ Queue (أول عنصر دخل)."}], "algo": [{"q": "What is the order of Big O from fastest to slowest?", "o": ["O(n²) < O(log n) < O(1)", "O(1) < O(log n) < O(n) < O(n²)", "O(n) < O(1) < O(log n)", "O(n²) < O(n) < O(1)"], "c": 1, "e": "الترتيب الصحيح تصاعديًا: O(1) < O(log n) < O(n) < O(n log n) < O(n²) < O(2ⁿ)."}, {"q": "What is the Time Complexity of Binary Search?", "o": ["O(n)", "O(log n)", "O(n²)", "O(1)"], "c": 1, "e": "Binary Search بتقسم النطاق نصين في كل خطوة، فده بيدي O(log n)."}, {"q": "What is the main requirement to be able to use Binary Search?", "o": ["The array must contain only positive numbers", "The array must be Sorted", "The array must be empty", "There is no requirement at all"], "c": 1, "e": "Binary Search بتعتمد على تقسيم النطاق بناءً على المقارنة، وده مبيشتغلش صح غير لو الـ array مرتب."}, {"q": "What is the Time Complexity of Linear Search in the worst case?", "o": ["O(1)", "O(log n)", "O(n)", "O(n²)"], "c": 2, "e": "Linear Search بتفحص كل عنصر واحد واحد، فأسوأ حالة (العنصر مش موجود أو في الآخر) O(n)."}, {"q": "Which of these is the fastest Sorting Algorithm for the average case?", "o": ["Bubble Sort", "Selection Sort", "Merge Sort", "Insertion Sort"], "c": 2, "e": "Merge Sort بتدي O(n log n) في كل الحالات (best/average/worst)، أسرع من باقي الخيارات اللي average بتاعهم O(n²)."}, {"q": "What is the Worst Case for Quick Sort?", "o": ["O(n log n)", "O(n)", "O(n²)", "O(log n)"], "c": 2, "e": "Worst case بيحصل لما الـ pivot يبقى دايمًا أصغر أو أكبر قيمة (زي array مرتب بالفعل مع اختيار pivot سيء)، فبيرجع لـ O(n²)."}, {"q": "Is Merge Sort a Stable algorithm?", "o": ["Yes", "No", "It depends on the language", "There is no concept of stability in Sorting"], "c": 0, "e": "Merge Sort مستقرة: العناصر اللي ليها نفس القيمة بتحافظ على ترتيبها النسبي الأصلي."}, {"q": "Is Quick Sort a Stable algorithm?", "o": ["Yes, always", "No, usually not", "It depends on the array size", "Exactly the same as Merge Sort"], "c": 1, "e": "Quick Sort مش Stable في التنفيذ التقليدي، بسبب طريقة الـ swapping أثناء الـ partitioning."}, {"q": "What is the core strategy of Merge Sort?", "o": ["Greedy", "Divide and Conquer", "Dynamic Programming", "Backtracking"], "c": 1, "e": "Merge Sort بتقسم المصفوفة لأجزاء أصغر (Divide)، تفرزها، وبعدين تدمجها (Conquer/Combine)."}, {"q": "What is the Space Complexity of Merge Sort?", "o": ["O(1)", "O(log n)", "O(n)", "O(n²)"], "c": 2, "e": "Merge Sort محتاجة مساحة إضافية O(n) عشان تدمج الأجزاء المفروزة."}, {"q": "Which Data Structure does Heap Sort rely on?", "o": ["Stack", "Heap (Binary Heap)", "Linked List", "Hash Table"], "c": 1, "e": "Heap Sort بتبني Max-Heap وبعدين بتسحب أكبر عنصر بشكل متكرر لترتيب المصفوفة."}, {"q": "Which algorithm takes each element and places it in its correct position among the already-sorted elements before it?", "o": ["Selection Sort", "Insertion Sort", "Bubble Sort", "Merge Sort"], "c": 1, "e": "Insertion Sort بتاخد كل عنصر جديد وتدخله في المكان الصح جوه الجزء المفروز بالفعل."}, {"q": "Which algorithm looks for the smallest element in each step and places it in the first empty spot?", "o": ["Insertion Sort", "Selection Sort", "Bubble Sort", "Quick Sort"], "c": 1, "e": "Selection Sort بتختار أصغر عنصر متبقي في كل تكرار وتحطه في مكانه الصح."}, {"q": "How does Bubble Sort work?", "o": ["It divides the array recursively", "It compares each pair of adjacent elements and swaps them if out of order, repeating until sorted", "It uses a Heap", "It uses a Hash Table"], "c": 1, "e": "Bubble Sort بتقارن كل زوج متجاور وتبدلهم لو مش بالترتيب الصح، بتكرر العملية لحد ما تترتب المصفوفة بالكامل."}, {"q": "What does Base Case mean in Recursion?", "o": ["The condition that makes the function call itself more", "The condition that stops the recursion", "Another name for the recursive call", "A common programming error"], "c": 1, "e": "Base Case هي الشرط اللي بيوقف السلسلة المتكررة من نداء الـ function لنفسها، من غيرها هيحصل Stack Overflow."}, {"q": "What happens if a Recursive Function has no Base Case?", "o": ["It runs faster", "Stack Overflow (infinite calls)", "It automatically returns zero", "It automatically turns into a loop"], "c": 1, "e": "من غير Base Case، الـ function هتفضل تنادي نفسها لحد ما تملى الـ Call Stack ويحصل Stack Overflow."}, {"q": "What does Tail Recursion mean?", "o": ["The recursive call is the last operation in the function", "The function has no base case", "The function calls itself twice", "Just a type of Iteration"], "c": 0, "e": "Tail Recursion = النداء الذاتي بيكون آخر حاجة تتنفذ، وبعض الـ compilers بتحسّنها لتوفير مساحة الـ stack."}, {"q": "Which strategy divides a problem into smaller parts, solves them, and merges the results?", "o": ["Greedy", "Divide and Conquer", "Brute Force", "Backtracking"], "c": 1, "e": "Divide and Conquer: قسّم (Divide) → حل (Conquer) → ادمج (Combine)، زي Merge Sort و Quick Sort."}, {"q": "What are the two requirements for using Dynamic Programming?", "o": ["Overlapping Subproblems and Optimal Substructure", "Random Access and Sorted Data", "There are no requirements", "Cycles in the graph only"], "c": 0, "e": "DP بتستخدم لما المشكلة عندها Subproblems متكررة (overlapping) وأفضل حل ممكن تبنيه من أفضل حلول الأجزاء (optimal substructure)."}, {"q": "What is the difference between Memoization and Tabulation?", "o": ["Memoization = Top-Down (recursive + caching), Tabulation = Bottom-Up (using a loop)", "There is no difference at all", "Only Tabulation uses recursion", "Only Memoization uses loops"], "c": 0, "e": "Memoization بتحل recursively وتخزن النتائج لتفادي إعادة الحساب، Tabulation بتبني الحل تصاعديًا من القاعدة لفوق."}, {"q": "What is a classic example of a problem solved with Dynamic Programming?", "o": ["Binary Search", "Fibonacci Sequence and Knapsack Problem", "Bubble Sort", "BFS Traversal"], "c": 1, "e": "Fibonacci والـ Knapsack Problem من أشهر أمثلة DP لأن فيهم Subproblems متكررة."}, {"q": "What is the fundamental difference between a Greedy Algorithm and Dynamic Programming?", "o": ["Greedy makes a local decision at each step without backtracking, DP examines all possibilities and stores the results", "There is no difference at all", "DP is always faster than Greedy", "Greedy is only used in Sorting"], "c": 0, "e": "Greedy بتختار أفضل خيار محلي فورًا (Local Optimum) على أمل الوصول لحل شامل جيد، بينما DP بتفحص أكتر من احتمال بشكل ممنهج."}, {"q": "What is the name of the Greedy algorithm used to find the shortest path in a Weighted Graph without negative weights?", "o": ["BFS", "Dijkstra's Algorithm", "Bubble Sort", "Binary Search"], "c": 1, "e": "Dijkstra's Algorithm خوارزمية Greedy بتحسب أقصر مسار من نقطة لكل باقي النقاط في Weighted Graph (أوزان موجبة)."}, {"q": "What is the name of the strategy that tries a solution, and if it hits a dead end, backs up a step and tries another solution?", "o": ["Greedy", "Backtracking", "Divide and Conquer", "Dynamic Programming"], "c": 1, "e": "Backtracking بتبني الحل خطوة خطوة، ولو اكتشفت إن الحل مش هينفع بترجع للخلف وتجرب مسار تاني (زي N-Queens وSudoku)."}, {"q": "What is a common example of a problem solved with Backtracking?", "o": ["N-Queens Problem", "Merge Sort", "Binary Search", "Hash Table lookup"], "c": 0, "e": "N-Queens من أشهر أمثلة Backtracking، بتحط الملكات واحدة واحدة وترجع للخلف لو حصل تعارض."}, {"q": "What does In-place Algorithm mean?", "o": ["It needs extra memory as large as the input size", "It modifies the original data in place without much extra space", "It only works on sorted data", "It must use recursion"], "c": 1, "e": "In-place Algorithm بتغيّر البيانات في مكانها الأصلي (زي Bubble Sort وQuick Sort) بدون احتياج لمساحة إضافية كبيرة."}, {"q": "What is the difference between Time Complexity and Space Complexity?", "o": ["There is no difference", "Time measures execution time, Space measures the additional memory required", "Only Space is measured with Big O", "Time is only measured in interpreted languages"], "c": 1, "e": "Time Complexity بتقيس عدد العمليات بالنسبة لحجم الـ input، Space Complexity بتقيس المساحة الإضافية (Auxiliary Space) المطلوبة."}, {"q": "What is Amortized Time Complexity?", "o": ["The worst possible case for a single operation only", "The average time over a sequence of operations (like resizing a Dynamic Array)", "The same as Best Case", "A term that doesn't exist in algorithm analysis"], "c": 1, "e": "Amortized Complexity بتوزع تكلفة العمليات المكلفة (زي إعادة تحجيم array) على مجموعة عمليات، فبتديك متوسط واقعي أكتر."}, {"q": "What is the Time Complexity of computing Fibonacci with plain Recursion (without Memoization)?", "o": ["O(n)", "O(log n)", "O(2ⁿ)", "O(1)"], "c": 2, "e": "Recursive Fibonacci من غير تخزين للنتائج بيعيد حساب نفس الـ subproblems كتير، فبيوصل لـ O(2ⁿ) وقت تنفيذ أسي."}, {"q": "Using Memoization with Fibonacci improves the Time Complexity to:", "o": ["O(2ⁿ)", "O(n)", "O(n²)", "O(n!)"], "c": 1, "e": "بتخزين نتائج الـ subproblems، كل قيمة بتتحسب مرة واحدة بس، فالـ complexity بتقل لـ O(n)."}, {"q": "What strategy is shared by both Merge Sort and Quick Sort?", "o": ["Greedy", "Divide and Conquer", "Backtracking", "Brute Force only"], "c": 1, "e": "الاتنين بيعتمدوا على تقسيم المشكلة لأجزاء أصغر وحل كل جزء على حدة (Divide and Conquer)."}, {"q": "What is the difference between Best Case and Worst Case in algorithm analysis?", "o": ["There is no difference", "Best Case = the best possible scenario, Worst Case = the worst possible scenario for the input", "Only Worst Case is actually calculated", "Programmers always ignore Best Case"], "c": 1, "e": "Best Case بتوصف أقل عدد عمليات ممكن، Worst Case بتوصف أكبر عدد عمليات ممكن يحصل حسب ترتيب الـ input."}, {"q": "What is the Complexity of an algorithm with a single simple loop iterating over all elements of an array of size n?", "o": ["O(1)", "O(n)", "O(n²)", "O(log n)"], "c": 1, "e": "loop واحد بيمشي على كل الـ n عناصر مرة واحدة = O(n) Linear time."}, {"q": "What is the Complexity of an algorithm with Nested Loops, each iterating over all elements of an array of size n?", "o": ["O(n)", "O(log n)", "O(n²)", "O(2ⁿ)"], "c": 2, "e": "Nested loop (loop جوه loop) بيدي O(n × n) = O(n²)."}, {"q": "In Quick Sort, what is the role of the Pivot?", "o": ["The stopping point of the algorithm", "An element around which the array is partitioned (smaller on one side, larger on the other)", "Always the largest element in the array", "Always the first element in order"], "c": 1, "e": "الـ Pivot هو العنصر اللي بيتحدد على أساسه تقسيم باقي العناصر لجزئين (أصغر وأكبر منه)."}, {"q": "Which Sorting Algorithm is most suitable for small or nearly-sorted data?", "o": ["Insertion Sort", "Merge Sort", "Heap Sort always", "Quick Sort always"], "c": 0, "e": "Insertion Sort كفاءتها عالية مع البيانات الصغيرة أو القريبة من الترتيب لأنها بتقلل عدد المقارنات والتبديلات."}, {"q": "What is the Complexity of searching for an element in an unsorted array?", "o": ["O(log n)", "O(1)", "O(n)", "O(n log n)"], "c": 2, "e": "من غير ترتيب، لازم تفحص كل العناصر واحد واحد (Linear Search)، فده O(n)."}, {"q": "What does Optimal Substructure mean in the context of Dynamic Programming?", "o": ["The optimal solution to the overall problem can be built from optimal solutions to its subproblems", "The problem has no solution at all", "All solutions are of equal quality", "The algorithm must be Greedy"], "c": 0, "e": "Optimal Substructure = تقدر تبني الحل الأمثل للمشكلة الكبيرة من الحلول المثلى للمشاكل الأصغر بداخلها."}, {"q": "In Dijkstra's Algorithm, what is the important requirement regarding weights?", "o": ["All weights must be negative", "All weights must be non-negative (positive or zero)", "Weights don't matter at all", "Weights must all be equal"], "c": 1, "e": "Dijkstra's Algorithm مبتشتغلش صح مع أوزان سالبة، بتفترض إن كل الأوزان موجبة أو صفر."}, {"q": "What distinguishes the Iterative Approach from the Recursive Approach?", "o": ["Iterative uses loops, Recursive uses the function calling itself", "There is no difference at all", "Recursive is always faster", "Iterative always consumes more Stack"], "c": 0, "e": "Iterative بتعتمد على loops (for/while)، بينما Recursive بتعتمد على الـ function وهي بتنادي نفسها."}, {"q": "Which algorithm is used as a classic example of Backtracking in solving puzzles?", "o": ["Sudoku Solver", "Bubble Sort", "Linear Search", "Merge Sort"], "c": 0, "e": "حل الـ Sudoku بيعتمد على تجربة أرقام في الخلايا والرجوع للخلف لو حصل تعارض مع قواعد اللعبة."}, {"q": "What is Auxiliary Space?", "o": ["All the space the program uses, including the input", "The extra space the algorithm needs beyond the input itself", "Hard disk space", "The number of variables in the code"], "c": 1, "e": "Auxiliary Space = المساحة الإضافية المطلوبة للخوارزمية غير مساحة تخزين بيانات الـ input الأصلية."}, {"q": "What is the Time Complexity of merging two sorted arrays, each of size n?", "o": ["O(1)", "O(n)", "O(n²)", "O(log n)"], "c": 1, "e": "عملية الـ merge بتمر على كل عناصر المصفوفتين مرة واحدة، فده O(n) بالنسبة للحجم الكلي."}, {"q": "What is the best description of Huffman Coding?", "o": ["A Dynamic Programming algorithm for sorting", "A Greedy algorithm for data compression", "A Backtracking algorithm for searching", "An algorithm only for sorting"], "c": 1, "e": "Huffman Coding خوارزمية Greedy بتستخدم في ضغط البيانات عن طريق إعطاء أكواد أقصر للحروف الأكثر تكرارًا."}, {"q": "What is the difference between Linear Search and Binary Search in terms of the required condition?", "o": ["Linear Search needs sorted data, Binary Search doesn't", "Binary Search needs sorted data, Linear Search works with any order", "Both need sorted data", "Neither needs sorted data"], "c": 1, "e": "Binary Search بتعتمد على المقارنة وتقسيم النطاق فلازم تكون البيانات Sorted، أما Linear Search بتشتغل على أي ترتيب."}, {"q": "What does Stable Sorting Algorithm mean?", "o": ["The algorithm always runs at a constant speed", "Elements with equal values keep their original relative order after sorting", "The algorithm always uses constant space", "The algorithm never fails"], "c": 1, "e": "Stability تعني إن لو عنصرين ليهم نفس القيمة، هيفضلوا بنفس الترتيب النسبي اللي كانوا عليه قبل الفرز."}, {"q": "What strategy does the Activity Selection Problem use?", "o": ["Dynamic Programming only", "Greedy Algorithm (choosing activities that finish earliest)", "Backtracking only", "Binary Search"], "c": 1, "e": "Activity Selection من أشهر أمثلة الـ Greedy، بتختار الأنشطة بناءً على أبكر وقت انتهاء لتعظيم عدد الأنشطة المنفذة."}, {"q": "What is the difference between Exponential Time O(2ⁿ) and Polynomial Time like O(n²)?", "o": ["Both have the same performance", "Exponential grows dramatically faster as n increases, unlike Polynomial", "Polynomial is always slower", "Exponential is always faster with large n"], "c": 1, "e": "مع زيادة n، الخوارزميات الـ Exponential بتصبح غير عملية بسرعة جدًا مقارنة بالـ Polynomial زي O(n²)."}, {"q": "What is the best description of the Knapsack Problem (0/1 Knapsack)?", "o": ["Sorting elements in ascending order", "Selecting a set of items with given weights and values to maximize total value within a given capacity", "Finding the shortest path between two points", "Merging two sorted arrays"], "c": 1, "e": "Knapsack Problem بتحاول تختار مجموعة فرعية من العناصر (كل واحد بوزن وقيمة) عشان توصل لأعلى قيمة ممكنة من غير ما تتخطى سعة معينة، وبتتحل غالبًا بالـ DP."}, {"q": "If you have an array of n elements and want to apply Selection Sort, roughly how many comparisons will be made in the worst case?", "o": ["Roughly n", "Roughly n log n", "Roughly n²/2 (i.e., O(n²))", "Roughly 2ⁿ"], "c": 2, "e": "Selection Sort بتعمل مقارنات بعدد تقريبي n(n-1)/2، وده بيندرج تحت O(n²) بغض النظر عن ترتيب البيانات الأصلي."}], "db": [{"q": "What is a Primary Key?", "o": ["A column that can have duplicate values and NULLs", "A column that uniquely identifies every row, and cannot be NULL", "A column that references another table", "A column that is only auto-calculated"], "c": 1, "e": "Primary Key بيحدد كل صف بشكل فريد في الجدول، ولازم يكون Unique و Not Null."}, {"q": "What is a Foreign Key?", "o": ["A column that uniquely identifies a row within the same table", "A column that references a Primary Key in another table to create a relationship between them", "A column that must always be unique", "A column that can never hold NULL"], "c": 1, "e": "Foreign Key بيربط جدولين مع بعض عن طريق الإشارة لـ Primary Key في جدول تاني، وممكن يقبل NULL."}, {"q": "Can a Primary Key's value be NULL?", "o": ["Yes, always", "No, never", "Only if the table is empty", "Only in some systems"], "c": 1, "e": "Primary Key لازم يكون Unique و Not Null دايمًا عشان يحدد كل صف بشكل واضح."}, {"q": "What is a Composite Key?", "o": ["A Primary Key made up of just one column", "A Primary Key made up of more than one column together", "Just a Foreign Key column", "A column with no constraints"], "c": 1, "e": "Composite Key = Primary Key مبني من دمج أكتر من عمود عشان يحدد الصف بشكل فريد."}, {"q": "What is the difference between a Candidate Key and a Primary Key?", "o": ["There is no difference at all", "A Candidate Key is any column that could be chosen as Primary, while the Primary Key is the one actually chosen", "A Primary Key must consist of more than one column", "A Candidate Key must be a Foreign Key"], "c": 1, "e": "ممكن يكون فيه أكتر من Candidate Key في الجدول، بس بيتم اختيار واحد بس ليكون Primary Key."}, {"q": "Which type of relationship requires a junction (intermediate) table?", "o": ["One-to-One", "One-to-Many", "Many-to-Many", "No relationship needs a junction table"], "c": 2, "e": "علاقة Many-to-Many محتاجة جدول وسيط فيه Foreign Keys من الجدولين، زي Students & Courses."}, {"q": "A classic example of One-to-Many is:", "o": ["Customer and Orders (one customer can place multiple orders)", "Student and Course with a complex relationship", "Person and Passport with a completely unique relationship", "There are no real examples"], "c": 0, "e": "عميل واحد ممكن يكون عنده أكتر من Order، وده مثال كلاسيكي على One-to-Many."}, {"q": "What is the goal of Normalization?", "o": ["Increasing data redundancy to improve performance", "Reducing redundancy and avoiding anomalies", "Removing all relationships between tables", "Converting the tables to NoSQL"], "c": 1, "e": "الـ Normalization بتنظم البيانات في جداول عشان تقلل التكرار وتتجنب مشاكل الإضافة/الحذف/التعديل."}, {"q": "What is the requirement for reaching 1NF (First Normal Form)?", "o": ["Every column contains only a single atomic value", "The table has no Primary Key", "All columns are numbers", "The table contains a nested table"], "c": 0, "e": "1NF بتشترط إن كل خلية تحتوي على قيمة واحدة atomic، مفيش قوائم أو قيم مركبة جوه نفس الخلية."}, {"q": "What is meant by Partial Dependency (which 2NF avoids)?", "o": ["A non-key column depends on only part of the Composite Primary Key", "A column depends on itself", "A column depends on another non-key column", "There is no dependency at all"], "c": 0, "e": "Partial Dependency بتحصل لما عمود بيعتمد على جزء من الـ Primary Key المركب بدل ما يعتمد عليه بالكامل، وده اللي 2NF بتمنعه."}, {"q": "What is meant by Transitive Dependency (which 3NF avoids)?", "o": ["A non-key column depends on another non-key column instead of depending directly on the key", "A column depends directly on the Primary Key", "The table has no columns", "The table has only one Foreign Key"], "c": 0, "e": "Transitive Dependency بتحصل لما عمود بيعتمد على عمود تاني مش الـ Primary Key نفسه، و3NF بتشترط إزالة هذا النوع من الاعتماد."}, {"q": "What is Denormalization?", "o": ["Applying normalization rules more precisely", "Intentionally adding redundancy to improve performance at the cost of redundancy", "Deleting all tables", "Forcibly converting the database to NoSQL"], "c": 1, "e": "Denormalization بتضيف تكرار بيانات بشكل متعمد لتسريع عمليات القراءة، عكس هدف الـ Normalization."}, {"q": "Which command is used to retrieve data from a table in SQL?", "o": ["GET", "SELECT", "FETCH", "RETRIEVE"], "c": 1, "e": "SELECT هو الأمر الأساسي لاسترجاع البيانات في SQL."}, {"q": "Which command is used to add a new row in SQL?", "o": ["ADD", "INSERT INTO", "APPEND", "CREATE ROW"], "c": 1, "e": "INSERT INTO table (...) VALUES (...) هو الصيغة الصحيحة لإضافة صف جديد."}, {"q": "Which command is used to modify existing data in SQL?", "o": ["CHANGE", "MODIFY", "UPDATE", "EDIT"], "c": 2, "e": "UPDATE table SET column = value WHERE condition هو أمر تعديل البيانات."}, {"q": "What is the difference between DELETE and TRUNCATE?", "o": ["DELETE removes specific rows with a condition and can be rolled back, TRUNCATE quickly removes all rows and is hard to roll back", "There is no difference at all", "TRUNCATE removes the table entirely from the database", "DELETE is always faster than TRUNCATE"], "c": 0, "e": "DELETE بتستخدم WHERE وبتدعم الـ Transaction Rollback، بينما TRUNCATE بتفضي الجدول كله بسرعة وبدون إمكانية استرجاع سهلة."}, {"q": "What is the difference between DROP and DELETE?", "o": ["There is no difference", "DROP removes the entire table (structure + data), DELETE only removes data", "DELETE removes the entire table", "DROP removes just one row"], "c": 1, "e": "DROP TABLE بتحذف الجدول نفسه من قاعدة البيانات (بنيته وبياناته)، أما DELETE فبتحذف بيانات (rows) مع بقاء الجدول موجود."}, {"q": "What is the correct logical order of execution for an SQL Query?", "o": ["SELECT → WHERE → FROM", "FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY", "ORDER BY → SELECT → WHERE", "GROUP BY → SELECT → FROM"], "c": 1, "e": "الترتيب المنطقي: FROM أولاً لتحديد الجدول، بعدين WHERE للفلترة، بعدين GROUP BY وHAVING، وأخيرًا SELECT وORDER BY."}, {"q": "What is the difference between WHERE and HAVING?", "o": ["WHERE filters before GROUP BY, HAVING filters after it", "There is no difference at all", "HAVING is only used without GROUP BY", "WHERE is only used with aggregate functions"], "c": 0, "e": "WHERE بتفلتر الصفوف قبل التجميع، بينما HAVING بتفلتر بعد الـ GROUP BY وعادة بتستخدم مع Aggregate Functions."}, {"q": "What is an example of an Aggregate Function in SQL?", "o": ["SELECT", "COUNT()", "WHERE", "JOIN"], "c": 1, "e": "COUNT()، SUM()، AVG()، MAX()، MIN() كلها Aggregate Functions بتحسب قيمة واحدة من مجموعة صفوف."}, {"q": "Which JOIN returns only the rows that match in both tables?", "o": ["LEFT JOIN", "RIGHT JOIN", "INNER JOIN", "FULL OUTER JOIN"], "c": 2, "e": "INNER JOIN بيرجع بس الصفوف اللي ليها تطابق في الجدولين المرتبطين."}, {"q": "Which JOIN returns all rows from the left table plus matching rows from the right?", "o": ["LEFT JOIN (LEFT OUTER JOIN)", "RIGHT JOIN", "INNER JOIN", "CROSS JOIN"], "c": 0, "e": "LEFT JOIN بيرجع كل صفوف الجدول الشمال، مع NULL في أعمدة الجدول اليمين لو معندهاش تطابق."}, {"q": "Which JOIN returns all rows from both tables even if there is no match?", "o": ["INNER JOIN", "LEFT JOIN", "RIGHT JOIN", "FULL OUTER JOIN"], "c": 3, "e": "FULL OUTER JOIN بيرجع كل الصفوف من الجدولين، وبيحط NULL في الأماكن اللي معندهاش تطابق."}, {"q": "Which JOIN produces a Cartesian Product between two tables?", "o": ["CROSS JOIN", "SELF JOIN", "INNER JOIN", "LEFT JOIN"], "c": 0, "e": "CROSS JOIN بيدمج كل صف من الجدول الأول مع كل صف من الجدول التاني، فالنتيجة عدد الصفوف = عدد صفوف الجدول الأول × التاني."}, {"q": "What is a SELF JOIN?", "o": ["Joining a table with itself using an alias", "Joining two completely different tables", "A new type of Primary Key", "A query without WHERE"], "c": 0, "e": "SELF JOIN بيستخدم لما تحتاج تقارن صفوف الجدول ببعضها، وبيتحقق عن طريق استخدام الجدول مرتين بـ alias مختلف."}, {"q": "What does the A in ACID stand for?", "o": ["Availability", "Atomicity", "Accuracy", "Aggregation"], "c": 1, "e": "A = Atomicity: الـ Transaction إما تتنفذ بالكامل أو متتنفذش خالص."}, {"q": "What does the C in ACID stand for?", "o": ["Consistency", "Concurrency", "Coupling", "Cohesion"], "c": 0, "e": "C = Consistency: قاعدة البيانات لازم تفضل في حالة صحيحة (valid state) قبل وبعد الـ Transaction."}, {"q": "What does the I in ACID stand for?", "o": ["Integration", "Isolation", "Indexing", "Insertion"], "c": 1, "e": "I = Isolation: كل Transaction بتشتغل وكأنها لوحدها من غير تداخل مع Transactions تانية شغالة بالتوازي."}, {"q": "What does the D in ACID stand for?", "o": ["Deletion", "Duplication", "Durability", "Design"], "c": 2, "e": "D = Durability: بعد الـ commit، التغييرات بتفضل دايمة حتى لو حصل عطل في النظام."}, {"q": "What does Atomicity mean in Transactions?", "o": ["A transaction can execute partially", "A transaction either executes completely or not at all (all or nothing)", "A transaction executes slowly", "A transaction executes across more than one database"], "c": 1, "e": "Atomicity بتضمن إن العمليات جوه الـ Transaction كأنها عملية واحدة غير قابلة للتجزئة."}, {"q": "What is the purpose of an Index in a database?", "o": ["Speeding up search operations (SELECT)", "Slowing down read operations", "Automatically deleting duplicate data", "Encrypting the data"], "c": 0, "e": "الـ Index بنية بيانات (غالبًا B-Tree) بتسرّع عمليات البحث، لكنها بتبطئ الـ INSERT/UPDATE/DELETE شوية لأنها بتحتاج تحديث."}, {"q": "What does a Clustered Index determine in a table?", "o": ["The actual physical order of data on disk", "The color of the column", "The type of the table", "The size of the database"], "c": 0, "e": "الـ Clustered Index بيحدد الترتيب الفعلي للبيانات على القرص، وعادة الجدول ممكن يكون ليه Clustered Index واحد بس."}, {"q": "Can a table have more than one Clustered Index?", "o": ["Yes, any number", "No, only one in most systems", "No, it's completely forbidden", "Yes, but exactly two"], "c": 1, "e": "عادة الجدول بيكون ليه Clustered Index واحد بس لأنه بيحدد الترتيب الفعلي للبيانات نفسها."}, {"q": "What is the main difference between SQL and NoSQL Databases?", "o": ["SQL stores data in tables with a fixed schema, NoSQL supports a flexible schema (document, key-value, etc.)", "There is no difference at all", "Only NoSQL supports relationships", "SQL can't be used with large data"], "c": 0, "e": "SQL (Relational) بتعتمد على جداول بـ schema صارم وعلاقات، أما NoSQL بتدعم أنواع تخزين مرنة زي Document أو Key-Value."}, {"q": "What is an example of a NoSQL Database?", "o": ["MySQL", "PostgreSQL", "MongoDB", "Oracle"], "c": 2, "e": "MongoDB قاعدة بيانات NoSQL من نوع Document، بينما الباقي كلهم Relational (SQL)."}, {"q": "What does View mean in databases?", "o": ["An actual table storing independent data", "A virtual table resulting from a saved query, which doesn't store actual data", "A type of Index", "A backup of the database"], "c": 1, "e": "View هو جدول افتراضي مبني على استعلام محفوظ، بيعرض بيانات من جدول أو أكتر من غير ما يخزن نسخة مستقلة من البيانات."}, {"q": "What is a Stored Procedure?", "o": ["SQL code stored in the database that can be called whenever needed", "A type of View", "A type of Foreign Key", "A table without data"], "c": 0, "e": "Stored Procedure عبارة عن مجموعة أوامر SQL محفوظة كوحدة واحدة قابلة للاستدعاء بدل تكرار الكود."}, {"q": "What is a Trigger?", "o": ["Code that runs only manually", "Code that runs automatically when a certain event occurs (INSERT/UPDATE/DELETE)", "Just a type of constraint", "Another name for View"], "c": 1, "e": "Trigger بيتفعل تلقائيًا رد فعل لحدث معين على جدول، زي إضافة سجل في جدول log عند أي UPDATE."}, {"q": "What is the CHECK Constraint?", "o": ["It prevents duplicate values in the column", "It ensures the entered value satisfies a specific condition", "It links two tables together", "It defines the Primary Key"], "c": 1, "e": "CHECK Constraint بتستخدم للتأكد إن القيمة المدخلة في العمود بتحقق شرط منطقي معين (زي العمر > 0)."}, {"q": "What is the difference between a UNIQUE Constraint and a PRIMARY KEY?", "o": ["There is no difference at all", "UNIQUE can accept a single NULL value and there can be more than one per table, PRIMARY KEY cannot", "PRIMARY KEY values can be duplicated", "Only UNIQUE uniquely identifies the row"], "c": 1, "e": "عمود UNIQUE بيمنع التكرار لكن ممكن يقبل قيمة NULL واحدة، وممكن يكون فيه أكتر من UNIQUE constraint في الجدول، بعكس Primary Key اللي واحد بس في الجدول."}, {"q": "What does the NOT NULL Constraint mean?", "o": ["The column must have a value; it cannot remain empty", "The column must be unique", "The column must be a number", "The column must be a Foreign Key"], "c": 0, "e": "NOT NULL بتمنع إدخال قيمة فارغة (NULL) في العمود ده."}, {"q": "What is the difference between Vertical Scaling and Horizontal Scaling?", "o": ["Vertical increases the power of a single server, Horizontal adds more servers", "There is no difference at all", "Only Horizontal is used in SQL", "Only Vertical is used in NoSQL"], "c": 0, "e": "Vertical Scaling = تكبير السيرفر نفسه (CPU/RAM)، Horizontal Scaling = إضافة سيرفرات جديدة موزعة، وده أسهل عادة في أنظمة NoSQL."}, {"q": "What is meant by Schema in a database?", "o": ["The actual stored data", "The definition of the structure of tables, columns, and relationships between them", "The name of the database server", "The type of index used"], "c": 1, "e": "Schema بتوصف هيكل قاعدة البيانات: الجداول، الأعمدة، أنواع البيانات، والعلاقات بينهم."}, {"q": "What does ORDER BY mean in SQL?", "o": ["Filtering rows", "Sorting the results ascending or descending", "Grouping rows", "Removing duplicate rows"], "c": 1, "e": "ORDER BY بترتب نتائج الاستعلام حسب عمود معين، ASC (تصاعدي) افتراضيًا أو DESC (تنازلي)."}, {"q": "What does DISTINCT mean in SQL?", "o": ["Sorting the results", "Removing duplicate rows from the result", "Merging two tables", "Filtering with a numeric condition"], "c": 1, "e": "DISTINCT بتستخدم عشان ترجع القيم الفريدة بس من عمود أو مجموعة أعمدة، وتحذف التكرارات."}, {"q": "What is Cardinality in the context of relationships between tables?", "o": ["The number of columns in a table", "The nature/count of the relationship between rows of the two tables (1:1, 1:N, M:N)", "The type of stored data", "The name of the Primary Key"], "c": 1, "e": "Cardinality بتوصف نوع العلاقة بين الجداول من ناحية العدد: واحد لواحد، واحد لكتير، أو كتير لكتير."}, {"q": "If you want to get the average value of the Salary column per department, what would you use?", "o": ["SELECT department, AVG(salary) FROM employees GROUP BY department", "SELECT department, salary FROM employees WHERE salary > 0", "SELECT AVG(salary) FROM employees ORDER BY department", "SELECT department FROM employees HAVING salary"], "c": 0, "e": "لازم تستخدم GROUP BY عشان تجمع الصفوف حسب القسم، مع AVG() لحساب المتوسط لكل مجموعة."}, {"q": "What is the purpose of ALTER TABLE in SQL?", "o": ["Deleting the entire table", "Modifying the table's structure (adding/removing/modifying a column)", "Adding a new row", "Retrieving data"], "c": 1, "e": "ALTER TABLE بتستخدم لتعديل هيكل الجدول، زي إضافة عمود جديد أو تغيير نوع بيانات عمود موجود."}, {"q": "What does BASE mean in the context of NoSQL systems (as opposed to ACID)?", "o": ["Basically Available, Soft state, Eventually consistent", "Basic Atomicity System Engine", "Exactly the same as ACID", "A type of index"], "c": 0, "e": "كتير من أنظمة NoSQL بتتبع نموذج BASE بدل ACID الصارم، وبيركز على التوفر مع اتساق تدريجي (Eventual Consistency) بدل الاتساق الفوري."}, {"q": "What is Referential Integrity?", "o": ["A rule ensuring that a Foreign Key value must reference a value that actually exists in the related table (or be NULL)", "A rule preventing duplicate rows", "A rule defining the allowed data type", "A rule defining query speed"], "c": 0, "e": "Referential Integrity بتضمن اتساق العلاقات بين الجداول، بحيث ميتسمحش بقيمة Foreign Key تشاور على صف غير موجود في الجدول المرجعي."}]};
+
+const SUBJECTS = [
+  {key:'oop',  fname:'OOP.java',        label:'OOP',                  var:'--oop'},
+  {key:'ds',   fname:'DataStructures.cpp', label:'Data Structures',   var:'--ds'},
+  {key:'algo', fname:'Algorithms.py',   label:'Algorithms',           var:'--algo'},
+  {key:'db',   fname:'Database.sql',    label:'Databases',            var:'--db'}
+];
+
+let state = {}; // per-subject runtime state
+
+function loadStored(key){
+  try{
+    const raw = localStorage.getItem('objexam_'+key);
+    return raw ? JSON.parse(raw) : null;
+  }catch(e){ return null; }
+}
+function saveStored(key, obj){
+  try{ localStorage.setItem('objexam_'+key, JSON.stringify(obj)); }catch(e){}
+}
+
+function freshState(key){
+  return { idx:0, score:0, answered:false, selected:null, misses:[], finished:false, order: shuffleIdx(DATA[key].length) };
+}
+
+function shuffleIdx(n){
+  const arr = Array.from({length:n}, (_,i)=>i);
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+SUBJECTS.forEach(s=>{
+  const stored = loadStored(s.key);
+  state[s.key] = stored && stored.order && stored.order.length===DATA[s.key].length ? stored : freshState(s.key);
+});
+
+let current = 'oop';
+
+function persist(){
+  saveStored(current, state[current]);
+}
+
+function renderTabs(){
+  const wrap = document.getElementById('tabs');
+  wrap.innerHTML = '';
+  SUBJECTS.forEach(s=>{
+    const st = state[s.key];
+    const div = document.createElement('div');
+    div.className = 'tab' + (s.key===current ? ' active' : '');
+    div.dataset.s = s.key;
+    const bestPct = st.finished ? Math.round((st.score/DATA[s.key].length)*100) : Math.round((st.idx/DATA[s.key].length)*100);
+    div.innerHTML = `
+      <div class="fname">${s.fname}</div>
+      <div class="flabel">${s.label}</div>
+      <div class="score-chip">${st.finished ? (st.score+'/'+DATA[s.key].length) : (st.idx+'/'+DATA[s.key].length+' started')}</div>
+    `;
+    div.addEventListener('click', ()=>{ current = s.key; renderAll(); });
+    wrap.appendChild(div);
+  });
+}
+
+function accentVars(key){
+  const s = SUBJECTS.find(x=>x.key===key);
+  return { accent: `var(${s.var})`, accentBg: `var(${s.var}-bg)` };
+}
+
+function renderProgress(){
+  const st = state[current];
+  const total = DATA[current].length;
+  const shown = Math.min(st.idx+1, total);
+  document.getElementById('progLabel').textContent = `Q ${String(shown).padStart(2,'0')}/${total}`;
+  const pct = st.finished ? 100 : Math.round((st.idx/total)*100);
+  document.getElementById('progPercent').textContent = pct + '%';
+  const fill = document.getElementById('progFill');
+  fill.style.width = pct + '%';
+  fill.style.setProperty('--accent', accentVars(current).accent);
+  fill.style.background = accentVars(current).accent;
+}
+
+function renderQuiz(){
+  const area = document.getElementById('quizArea');
+  const st = state[current];
+  const list = DATA[current];
+  const {accent, accentBg} = accentVars(current);
+
+  if(st.finished){
+    renderSummary();
+    return;
+  }
+
+  const qIndex = st.order[st.idx];
+  const q = list[qIndex];
+
+  area.innerHTML = `
+    <div class="card" style="--accent:${accent}; --accent-bg:${accentBg};">
+      <div class="qmeta"><span class="badge mono">${SUBJECTS.find(s=>s.key===current).label}</span></div>
+      <p class="qtext">${q.q}</p>
+      <div class="options" id="optsWrap"></div>
+      <div class="explain" id="explainBox"><span class="tag">// explanation</span><span id="explainText"></span></div>
+      <div class="footer-row">
+        <div class="live-score mono">score: <b>${st.score}</b> / ${st.idx}</div>
+        <button class="next-btn" id="nextBtn" style="background:${accent}">Next →</button>
+      </div>
+    </div>
+  `;
+
+  const optsWrap = document.getElementById('optsWrap');
+  const letters = ['A','B','C','D'];
+  q.o.forEach((optText, i)=>{
+    const btn = document.createElement('div');
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="letter mono">${letters[i]}</span><span>${optText}</span>`;
+    btn.addEventListener('click', ()=> selectOption(i, q));
+    optsWrap.appendChild(btn);
+  });
+
+  document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+}
+
+function selectOption(i, q){
+  const st = state[current];
+  if(st.answered) return;
+  st.answered = true;
+  st.selected = i;
+  const isCorrect = i === q.c;
+  if(isCorrect){ st.score++; }
+  else{
+    st.misses.push({q:q.q, correct:q.o[q.c]});
+  }
+
+  const opts = document.querySelectorAll('#optsWrap .opt');
+  opts.forEach((el, idx)=>{
+    el.classList.add('locked');
+    if(idx === q.c) el.classList.add('correct');
+    else if(idx === i) el.classList.add('wrong');
+    else el.classList.add('dim');
+  });
+
+  const explainBox = document.getElementById('explainBox');
+  document.getElementById('explainText').textContent = q.e;
+  explainBox.classList.add('show');
+
+  document.getElementById('nextBtn').classList.add('show');
+  document.querySelector('.live-score b').textContent = st.score;
+  document.querySelector('.live-score').innerHTML = `score: <b>${st.score}</b> / ${st.idx+1}`;
+
+  persist();
+}
+
+function nextQuestion(){
+  const st = state[current];
+  const total = DATA[current].length;
+  if(st.idx+1 >= total){
+    st.finished = true;
+  } else {
+    st.idx++;
+    st.answered = false;
+    st.selected = null;
+  }
+  persist();
+  renderAll();
+}
+
+function renderSummary(){
+  const area = document.getElementById('quizArea');
+  const st = state[current];
+  const total = DATA[current].length;
+  const pct = Math.round((st.score/total)*100);
+  const {accent} = accentVars(current);
+
+  let msg = '';
+  if(pct >= 90) msg = 'Excellent — fully ready for this section 🎯';
+  else if(pct >= 75) msg = 'Strong level, just review the small weak spots';
+  else if(pct >= 50) msg = 'Decent, but needs deeper review before the exam';
+  else msg = 'Needs broader studying for this section before the exam';
+
+  let missHtml = '';
+  if(st.misses.length){
+    missHtml = `<div class="miss-list"><h3 class="mono">// review these</h3>` +
+      st.misses.map(m=>`<div class="miss-item"><div class="q">${m.q}</div><div class="a mono">✓ ${m.a}</div></div>`).join('') +
+      `</div>`;
+  }
+
+  area.innerHTML = `
+    <div class="summary" style="--accent:${accent}">
+      <div class="sub mono">${SUBJECTS.find(s=>s.key===current).fname} — result</div>
+      <div class="big">${st.score}/${total}</div>
+      <div class="grade-msg">${msg} (${pct}%)</div>
+      <button class="retry-btn" id="retryBtn" style="background:${accent}">Retry</button>
+      ${missHtml}
+    </div>
+  `;
+  document.getElementById('retryBtn').addEventListener('click', ()=>{
+    state[current] = freshState(current);
+    persist();
+    renderAll();
+  });
+}
+
+document.getElementById('resetAllBtn').addEventListener('click', ()=>{
+  SUBJECTS.forEach(s=>{
+    state[s.key] = freshState(s.key);
+    saveStored(s.key, state[s.key]);
+  });
+  renderAll();
+});
+
+function renderAll(){
+  renderTabs();
+  renderProgress();
+  renderQuiz();
+}
+
+renderAll();
+</script>
+</body>
+</html>
